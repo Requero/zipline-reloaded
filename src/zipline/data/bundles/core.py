@@ -136,6 +136,7 @@ RegisteredBundle = namedtuple(
     "RegisteredBundle",
     [
         "calendar_name",
+        "custom_calendar",
         "start_session",
         "end_session",
         "minutes_per_day",
@@ -255,6 +256,7 @@ def _make_bundle_core():
         name,
         f,
         calendar_name="NYSE",
+        custom_calendar=None,
         start_session=None,
         end_session=None,
         minutes_per_day=390,
@@ -336,6 +338,7 @@ def _make_bundle_core():
         # noticeable delay on the zipline CLI.
         _bundles[name] = RegisteredBundle(
             calendar_name=calendar_name,
+            custom_calendar=custom_calendar,
             start_session=start_session,
             end_session=end_session,
             minutes_per_day=minutes_per_day,
@@ -394,7 +397,10 @@ def _make_bundle_core():
         except KeyError:
             raise UnknownBundle(name)
 
-        calendar = get_calendar(bundle.calendar_name)
+        if bundle.custom_calendar is not None:
+            calendar = bundle.custom_calendar
+        else:
+            calendar = get_calendar(bundle.calendar_name)
 
         start_session = bundle.start_session
         end_session = bundle.end_session
